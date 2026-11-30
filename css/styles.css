@@ -509,6 +509,25 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
 }
 
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  padding: 0.7rem 0.9rem;
+  background: var(--cream);
+  border-radius: 8px;
+  border: 1.5px solid var(--sand);
+}
+
+.checkbox-label input {
+  margin-top: 0.2rem;
+  width: auto;
+  flex-shrink: 0;
+}
+
 /* ===== Retrait ===== */
 .retrait {
   background: var(--sand);

@@ -18,18 +18,12 @@
 // 2. Remplace l’URL ci-dessous par ton endpoint
 // 3. Mets USE_REMOTE_PRODUCTS à true
 
-const USE_REMOTE_PRODUCTS = true;  // ← passe à true une fois le Google Sheet prêt
+const USE_REMOTE_PRODUCTS = false;  // ← passe à true une fois le Google Sheet prêt
 
-// ============================================================
-// URL unique de ton Google Apps Script
-// Cette URL sert à DEUX choses :
-//   1. Charger les produits / stocks (GET)
-//   2. Recevoir les commandes + envoyer l'email (POST)
-//
-// Après chaque modification du script → Déployer → Nouveau déploiement
-// puis colle ici la NOUVELLE URL.
-// ============================================================
-const PRODUCTS_API_URL = "https://script.google.com/macros/s/AKfycbwG1iwm6k2ZApe8rNtio1deNVvyUxtysZBmXo5TouHgEeEH77MjEAOTBwb7RabxL_o/exec";
+// URL de ton API (Google Apps Script ou SheetDB)
+// Exemple Apps Script : "https://script.google.com/macros/s/XXXXXXXX/exec"
+// Exemple SheetDB     : "https://sheetdb.io/api/v1/XXXXXXXX"
+const PRODUCTS_API_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
 
 
 // ============================================
@@ -98,11 +92,3 @@ const PRODUCTS_FALLBACK = [
   }
 ];
 
-// ============================================
-//  CRÉNEAUX DE RETRAIT
-// ============================================
-const PICKUP_SLOTS = [
-  { id: "semaine-16-19", label: "En semaine de 16h00 à 19h00" },
-  { id: "dimanche-16-19", label: "Le dimanche de 16h00 à 19h00" },
-  { id: "autre", label: "Autre (précisez dans le message)" }
-];
