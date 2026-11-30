@@ -29,7 +29,7 @@ const USE_REMOTE_PRODUCTS = true;  // ← passe à true une fois le Google Sheet
 // Après chaque modification du script → Déployer → Nouveau déploiement
 // puis colle ici la NOUVELLE URL.
 // ============================================================
-const PRODUCTS_API_URL = "https://script.google.com/macros/s/AKfycby_vvQ332JGBvogqHQ7pGTa2jhafsTObRxB_HHDzCmmSBoVPxN7EfFVs9Wsh-bQsUn4/exec";
+const PRODUCTS_API_URL = "https://script.google.com/macros/s/AKfycbxIms_Bl5SsoDdRgh9FtdC8yJEiEQHjyAxR0JPwZxZj2kt-TG4VIG0R2H4kDy8AfKEX/exec";
 
 
 // ============================================
