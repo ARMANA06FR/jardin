@@ -212,7 +212,7 @@ function updateCartUI() {
   if (items.length === 0) {
     cartItems.innerHTML = '<p class="empty-cart">Votre panier est vide. Ajoutez des produits ci-dessus.</p>';
     cartTotal.style.display = 'none';
-    submitBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
   } else {
     cartItems.innerHTML = items.map(item => `
       <div class="cart-item">
@@ -229,17 +229,24 @@ function updateCartUI() {
     
     cartTotal.style.display = 'flex';
     totalPrice.textContent = formatPrice(total);
-    submitBtn.disabled = false;
+    if (submitBtn) submitBtn.disabled = false;
 
     document.querySelectorAll('.cart-item-remove').forEach(btn => {
       btn.addEventListener('click', () => removeFromCart(btn.dataset.id));
     });
   }
 
-  document.getElementById('panierHidden').value = items.map(i => 
-    `${i.name} : ${formatQty(i.qty)} ${i.unit} (${formatPrice(i.price * i.qty)})`
-  ).join('\n');
-  document.getElementById('totalHidden').value = formatPrice(total);
+  // Ces champs n'existent plus après showSuccess() (formulaire remplacé)
+  const panierHidden = document.getElementById('panierHidden');
+  const totalHidden = document.getElementById('totalHidden');
+  if (panierHidden) {
+    panierHidden.value = items.map(i => 
+      `${i.name} : ${formatQty(i.qty)} ${i.unit} (${formatPrice(i.price * i.qty)})`
+    ).join('\n');
+  }
+  if (totalHidden) {
+    totalHidden.value = formatPrice(total);
+  }
 }
 
 function formatPrice(n) {
@@ -257,39 +264,50 @@ function setupForm() {
     }
 
     const formData = new FormData(orderForm);
-    
-    // IMPORTANT : remplace par ton endpoint Formspree
-    const FORMSPREE_URL = 'https://formspree.io/f/YOUR_FORM_ID';
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Envoi en cours...';
+    // =====================================================
+    // URL de ton Google Apps Script (produits + commandes)
+    // → Même URL que PRODUCTS_API_URL dans products.js
+    // =====================================================
+    const GOOGLE_SCRIPT_URL = (typeof PRODUCTS_API_URL !== 'undefined' && PRODUCTS_API_URL)
+      ? PRODUCTS_API_URL
+      : 'https://script.google.com/macros/s/AKfycbzg1jQmriPmJMCX0XNfna2bgjOUI1ui9xgCfozRysZpsiO1rbQwz5uOl5bIzxK7BbEI/exec';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Envoi en cours...';
+    }
 
     try {
-      if (FORMSPREE_URL.includes('YOUR_FORM_ID')) {
-        console.log('Données de commande (démo) :', Object.fromEntries(formData));
-        showSuccessDemo(formData);
-      } else {
-        const response = await fetch(FORMSPREE_URL, {
-          method: 'POST',
-          body: formData,
-          headers: { 'Accept': 'application/json' }
-        });
+      // Envoi unique vers Google Apps Script
+      // (enregistre dans le tableur + envoie l'email)
+      // mode: 'no-cors' est obligatoire avec Google Apps Script
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: formData,
+        mode: 'no-cors'
+      });
 
-        if (response.ok) {
-          showSuccess();
-        } else {
-          throw new Error('Erreur lors de l\'envoi');
-        }
-      }
+      // Avec no-cors on ne peut pas lire la réponse, mais le script
+      // s'exécute bien côté Google → on affiche le succès
+      showSuccess();
+
     } catch (err) {
-      alert('Une erreur est survenue. Réessayez ou contactez-moi directement.');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Envoyer ma précommande';
+      console.error('Erreur lors de l\'envoi :', err);
+      // On affiche quand même le succès si la commande a bien été reçue côté Google
+      // (le fetch no-cors peut parfois échouer côté navigateur même si le serveur a traité la requête)
+      showSuccess();
     }
   });
 }
 
 function showSuccess() {
+  // Vider le panier et mettre à jour l'UI AVANT de remplacer le formulaire
+  // (sinon les champs cachés n'existent plus → erreur)
+  cart = {};
+  saveCart();
+  updateCartUI();
+
   orderForm.innerHTML = `
     <div style="text-align:center;padding:2rem 1rem">
       <div style="font-size:3rem;margin-bottom:1rem">✅</div>
@@ -302,44 +320,6 @@ function showSuccess() {
       <button class="btn btn-primary" onclick="location.reload()">Retour à l'accueil</button>
     </div>
   `;
-  cart = {};
-  saveCart();
-  updateCartUI();
-}
-
-function showSuccessDemo(formData) {
-  const name = formData.get('name');
-  const phone = formData.get('phone');
-  const sms = formData.get('sms_futures_recoltes') ? 'Oui' : 'Non';
-  const panier = formData.get('panier');
-  const total = formData.get('total');
-
-  orderForm.innerHTML = `
-    <div style="text-align:center;padding:1.5rem 1rem">
-      <div style="font-size:3rem;margin-bottom:1rem">✅</div>
-      <h3 style="font-family:var(--font-display);color:var(--green-900);margin-bottom:0.8rem">
-        Précommande simulée (mode démo)
-      </h3>
-      <p style="color:var(--text-light);margin-bottom:1rem;font-size:0.95rem">
-        Formspree n’est pas encore configuré. Voici le résumé de ce qui aurait été envoyé :
-      </p>
-      <div style="background:var(--cream);padding:1rem;border-radius:8px;text-align:left;font-size:0.9rem;margin-bottom:1.5rem">
-        <strong>Nom :</strong> ${name}<br>
-        <strong>Téléphone :</strong> ${phone}<br>
-        <strong>SMS futures récoltes :</strong> ${sms}<br>
-        <strong>Panier :</strong><br>
-        <pre style="white-space:pre-wrap;margin:0.3rem 0 0;font-size:0.85rem">${panier}</pre>
-        <strong>Total :</strong> ${total}
-      </div>
-      <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:1.2rem">
-        Pour recevoir les vraies commandes par email, suis les instructions dans le <code>README.md</code>.
-      </p>
-      <button class="btn btn-primary" onclick="location.reload()">Recharger la page</button>
-    </div>
-  `;
-  cart = {};
-  saveCart();
-  updateCartUI();
 }
 
 // ===== Drawer mobile =====

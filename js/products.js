@@ -18,12 +18,18 @@
 // 2. Remplace l’URL ci-dessous par ton endpoint
 // 3. Mets USE_REMOTE_PRODUCTS à true
 
-const USE_REMOTE_PRODUCTS = false;  // ← passe à true une fois le Google Sheet prêt
+const USE_REMOTE_PRODUCTS = true;  // ← passe à true une fois le Google Sheet prêt
 
-// URL de ton API (Google Apps Script ou SheetDB)
-// Exemple Apps Script : "https://script.google.com/macros/s/XXXXXXXX/exec"
-// Exemple SheetDB     : "https://sheetdb.io/api/v1/XXXXXXXX"
-const PRODUCTS_API_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+// ============================================================
+// URL unique de ton Google Apps Script
+// Cette URL sert à DEUX choses :
+//   1. Charger les produits / stocks (GET)
+//   2. Recevoir les commandes + envoyer l'email (POST)
+//
+// Après chaque modification du script → Déployer → Nouveau déploiement
+// puis colle ici la NOUVELLE URL.
+// ============================================================
+const PRODUCTS_API_URL = "https://script.google.com/macros/s/AKfycbwG1iwm6k2ZApe8rNtio1deNVvyUxtysZBmXo5TouHgEeEH77MjEAOTBwb7RabxL_o/exec";
 
 
 // ============================================
@@ -84,11 +90,30 @@ const PRODUCTS_FALLBACK = [
     id: "pommes-de-terre",
     name: "Pommes de terre",
     category: "legume",
-    price: 2.00,
+    price: 1.80,
     unit: "kg",
     stock: 20,
     image: "images/pommes-de-terre.jpg",
-    description: "Variété Charlotte, idéales à la vapeur"
+    description: "Chair ferme"
+  },
+  {
+    id: "clementines",
+    name: "Clémentines",
+    category: "fruit",
+    price: 3.50,
+    unit: "kg",
+    stock: 12,
+    image: "images/clementines.jpg",
+    description: "Sans pépins, juteuses"
+  },
+  {
+    id: "citrons",
+    name: "Citrons",
+    category: "fruit",
+    price: 4.00,
+    unit: "kg",
+    stock: 7,
+    image: "images/citrons.jpg",
+    description: "Bio, très parfumés"
   }
 ];
-
